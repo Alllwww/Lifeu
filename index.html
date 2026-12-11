@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="生活记录">
+<title>生活记录</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#16213a;--muted:#6b7793;--line:#e6ebf3;--primary:#2563eb;--soft:#eaf1ff;--ok:#0f9d58;--warn:#d97706;--danger:#dc2626;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{min-height:92px;resize:vertical;line-height:1.6}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%236b7793' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.hdr{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.hdr-row{display:flex;align-items:center;gap:9px}
+.hdr h1{font-size:18px;font-weight:600;margin:0;flex:1;letter-spacing:-.2px}
+.hdr .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.icon-btn{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.icon-btn svg{width:19px;height:19px;stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;background:var(--primary);color:#fff;font-weight:500;font-size:14px}
+.btn.ghost{background:var(--card);color:var(--primary);border:1px solid var(--line)}
+.btn.plain{background:var(--soft);color:var(--primary)}
+.btn.danger{background:#fff1f2;color:var(--danger);border:1px solid #fecdd3}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 16px}
+.card.tight{padding:10px 12px}
+.card.flat{background:transparent;border-style:dashed}
+.sec{font-size:12px;color:var(--muted);font-weight:600;margin:18px 16px 8px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.3px}
+.sec button{font-size:12px;color:var(--primary)}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:640px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:30}
+.tabs button{padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
+.tabs button.on{color:var(--primary)}
+.tabs svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.muted{color:var(--muted);font-size:12px}
+.small{font-size:12px}
+.strong{font-weight:600}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 10px}
+.date-nav{display:flex;align-items:center;justify-content:space-between;margin:12px 16px 4px;gap:8px}
+.date-nav .d{font-size:16px;font-weight:600}
+.date-nav .arw{width:32px;height:32px;border-radius:9px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:16px;color:var(--muted)}
+.cd-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cd-strip::-webkit-scrollbar{display:none}
+.cd{flex:none;min-width:118px;border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:var(--bg)}
+.cd .n{font-size:19px;font-weight:600;color:var(--primary);line-height:1.2}
+.cd .t{font-size:11px;color:var(--muted);margin-top:3px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev{display:flex;gap:9px;align-items:flex-start;padding:10px;border-radius:11px;background:var(--bg);margin-bottom:8px}
+.ev:last-child{margin-bottom:0}
+.ev .time{font-size:11px;color:var(--muted);width:38px;flex:none;padding-top:3px;line-height:1.35}
+.ev .bar{width:3px;border-radius:3px;align-self:stretch;flex:none;min-height:32px}
+.ev .body{flex:1;min-width:0}
+.ev .title{font-weight:500;font-size:14px;cursor:pointer}
+.ev .meta{font-size:11px;color:var(--muted);margin-top:2px}
+.ev.done .title{text-decoration:line-through;color:var(--muted)}
+.rec{display:flex;align-items:center;gap:4px;margin-top:7px}
+.rec input{padding:6px 9px;font-size:13px;background:var(--card)}
+.rec .unit{font-size:12px;color:var(--muted);white-space:nowrap}
+.check{width:22px;height:22px;flex:none;border:1.5px solid var(--line);border-radius:50%;background:var(--card);display:grid;place-items:center;color:#fff;font-size:13px;margin-top:2px}
+.check.on{background:var(--ok);border-color:var(--ok)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal .dow{text-align:center;font-size:11px;color:var(--muted);padding:4px 0 8px}
+.cal .cell{aspect-ratio:1/1.05;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid transparent}
+.cal .cell.out{opacity:.28}
+.cal .cell.sel{background:var(--soft);border-color:var(--primary)}
+.cal .cell.today .num{color:var(--primary);font-weight:600}
+.cal .num{font-size:14px}
+.cal .dots{display:flex;gap:3px;height:5px;align-items:center}
+.cal .dot{width:5px;height:5px;border-radius:50%}
+.cal .jdot{width:5px;height:5px;border:1px solid var(--muted);border-radius:50%}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;padding:6px;border-radius:8px;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--primary);font-weight:500;box-shadow:0 1px 3px rgba(20,30,60,.08)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:12px}
+.chip.on{background:var(--soft);border-color:var(--primary);color:var(--primary)}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--soft);color:var(--primary)}
+.val{font-variant-numeric:tabular-nums}
+.spark{width:100%;height:64px;display:block}
+.chart{width:100%;max-width:340px;display:block;margin:0 auto}
+.field-row{display:grid;grid-template-columns:1fr 62px 62px 22px;gap:5px;align-items:center;margin-bottom:6px}
+.field-row input,.field-row select{padding:7px 8px;font-size:12px}
+.field-row button{color:var(--danger);font-size:16px;padding:0}
+.sheet-wrap{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.42);display:flex;align-items:flex-end;justify-content:center}
+.sheet-wrap.hidden{display:none}
+.sheet{width:100%;max-width:640px;max-height:90vh;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 4px;font-size:17px;font-weight:600}
+.sheet .hint{font-size:12px;color:var(--muted);margin:0 0 16px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.field .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.days{display:flex;gap:5px}
+.days button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-size:12px}
+.days button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.sheet-actions{display:flex;gap:9px;margin-top:18px}
+.sheet-actions .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(10px);background:#16213a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.18s;z-index:80;max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat div{background:var(--bg);border-radius:10px;padding:10px 4px}
+.stat b{display:block;font-size:17px;font-weight:600;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hdr" id="hdr"></header>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+</div>
+<div id="sheet" class="sheet-wrap hidden"></div>
+<div id="toast" class="toast"></div>
+<input type="file" id="fileInput" accept="application/json,.json" hidden>
+<script>
+'use strict';
+const KEY='lifelog.v1', SCHEMA=4;
+const DEF_CATS=[
+  {id:'c_study',name:'学习',color:'#2563eb'},
+  {id:'c_health',name:'健康',color:'#10b981'},
+  {id:'c_life',name:'生活',color:'#f59e0b'},
+  {id:'c_work',name:'工作',color:'#8b5cf6'}
+];
+const PALETTE=['#2563eb','#10b981','#f59e0b','#8b5cf6','#ef4444','#06b6d4','#ec4899','#64748b'];
+const WEEK=['日','一','二','三','四','五','六'];
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pad(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parseYmd(s){const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function today(){return ymd(new Date())}
+function addDays(s,n){const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)}
+function dow(s){return parseYmd(s).getDay()}
+function diffDays(a,b){return Math.round((parseYmd(b)-parseYmd(a))/86400000)}
+function cnDate(s){const d=parseYmd(s);return (d.getMonth()+1)+'月'+d.getDate()+'日 周'+WEEK[d.getDay()]}
+function keyOf(eid,date,seq){return eid+'|'+date+'|'+(seq||1)}
+function parseKey(k){const p=String(k).split('|');return {eid:p[0],date:p[1],seq:+p[2]||1}}
+function nextSeq(eid,date){
+  const pre=eid+'|'+date+'|';let m=0;
+  Object.keys(S.logs).forEach(k=>{if(k.startsWith(pre)){const n=+k.slice(pre.length);if(!isNaN(n)&&n>m)m=n}});
+  return m+1;
+}
+function blank(){return {schemaVersion:SCHEMA,settings:{weekStartsOn:1},categories:DEF_CATS.map(c=>({...c})),events:[],logs:{},journals:{},countdowns:[]}}
+function fieldsOf(ev){
+  if(!ev) return [];
+  if(Array.isArray(ev.fields)&&ev.fields.length) return ev.fields;
+  const tr=ev.tracking||{};
+  if(tr.mode==='number') return [{id:'f1',name:tr.prompt||'数值',type:'number',unit:tr.unit||''}];
+  if(tr.mode==='text') return [{id:'f1',name:tr.prompt||'记录',type:'text',unit:''}];
+  return [];
+}
+function migrateEvent(e){
+  const o={...e};
+  o.kind=(o.kind==='irregular'||o.kind==='checkin')?o.kind:'scheduled';
+  o.done=!!o.done;
+  o.countdown=(o.countdown&&o.countdown.date)?{date:o.countdown.date,note:o.countdown.note||'',done:!!o.countdown.done}:null;
+  if(!Array.isArray(o.fields)) o.fields=fieldsOf(o);
+  o.textLabel=o.textLabel||'';
+  return o;
+}
+function normalize(d){
+  const b=blank();
+  if(!d||typeof d!=='object') return b;
+  b.schemaVersion=SCHEMA;
+  b.settings={...b.settings,...(d.settings||{})};
+  if(Array.isArray(d.categories)&&d.categories.length) b.categories=d.categories.filter(c=>c&&c.id&&c.name);
+  if(Array.isArray(d.events)) b.events=d.events.filter(e=>e&&e.id&&e.title).map(migrateEvent);
+  if(Array.isArray(d.countdowns)) d.countdowns.filter(c=>c&&c.id&&c.title).forEach(c=>{
+    const id='cd_'+c.id;
+    if(b.events.some(e=>e.id===id)) return;
+    b.events.push({id,title:c.title,categoryId:'',date:c.targetDate,repeat:{type:'none',start:null},
+      kind:'scheduled',start:null,end:null,fields:[],textLabel:'',
+      countdown:{date:c.targetDate,note:c.note||'',done:!!c.archived},
+      done:!!c.archived,note:'',archived:false,createdAt:Date.now()});
+  });
+  b.countdowns=[];
+  if(d.logs&&typeof d.logs==='object'){
+    b.logs={};
+    Object.keys(d.logs).forEach(k=>{
+      let nk=k, l={...(d.logs[k]||{})};
+      if(k.indexOf('__adhoc__|')!==0&&k.split('|').length===2) nk=k+'|1';
+      if(l.value!=null&&!l.values){
+        const eid=nk.split('|')[0], fs=fieldsOf(b.events.find(x=>x.id===eid)||{});
+        l.values={};l.values[fs.length?fs[0].id:'f1']=l.value;
+      }
+      if(!l.level) l.level='mid';
+      b.logs[nk]=l;
+    });
+  }
+  b.events.forEach(ev=>{
+    if(ev.countdown){
+      const dt=ev.countdown.date||ev.date||today(), k=keyOf(ev.id,dt,1);
+      const l=b.logs[k]||{values:{},note:'',start:null,end:null,createdAt:Date.now()};
+      l.countdown=true;
+      if(ev.countdown.note&&!l.note) l.note=ev.countdown.note;
+      b.logs[k]=l;
+    }
+    ev.countdown=null;
+    if(ev.done) Object.keys(b.logs).forEach(k=>{if(k.indexOf(ev.id+'|')===0)b.logs[k].done=true});
+    ev.done=false;
+  });
+  if(d.journals&&typeof d.journals==='object') b.journals=d.journals;
+  return b;
+}
+function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return blank();return normalize(JSON.parse(raw))}catch(e){return blank()}}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存失败：本地存储已满')}}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1900)}
+function cat(id){return S.categories.find(c=>c.id===id)||{id:'',name:'未分类',color:'#64748b'}}
+function repeatText(ev){
+  if(ev.kind==='irregular') return '不规律';
+  if(ev.kind==='checkin') return '打卡';
+  const r=ev.repeat||{type:'none'};
+  if(r.type==='none') return ev.date?cnDate(ev.date):'单日';
+  if(r.type==='daily') return '每天';
+  if(r.type==='weekly') return '每周'+((r.days||[]).map(i=>WEEK[i]).join('、')||'—');
+  if(r.type==='monthly') return '每月'+((r.day)||1)+'日';
+  if(r.type==='interval') return '每'+(r.every||7)+'天';
+  return '重复';
+}
+function occurs(ev,date){
+  const r=ev.repeat||{type:'none'};
+  const start=r.start||ev.date||date;
+  if(date<start) return false;
+  if(r.until&&date>r.until) return false;
+  if(r.type==='none') return ev.date===date;
+  if(r.type==='daily') return true;
+  if(r.type==='weekly') return (r.days||[]).includes(dow(date));
+  if(r.type==='monthly') return parseYmd(date).getDate()===(r.day||1);
+  if(r.type==='interval'){const n=diffDays(start,date);return n>=0&&n%(r.every||7)===0}
+  return false;
+}
+function generateSchedules(ev,legacy){
+  const r=ev.repeat||{type:'none'}, start=r.start||ev.date||today(), until=(r.until&&r.until>=start)?r.until:start;
+  const made=[];let d=start,guard=0;
+  while(d<=until&&guard++<3000){
+    let hit=false;
+    if(r.type==='none') hit=(d===start);
+    else if(r.type==='daily') hit=true;
+    else if(r.type==='weekly') hit=(r.days||[]).includes(dow(d));
+    else if(r.type==='monthly') hit=parseYmd(d).getDate()===(r.day||1);
+    else if(r.type==='interval') hit=diffDays(start,d)%(r.every||7)===0;
+    if(hit){
+      const k=keyOf(ev.id,d,1);
+      if(!S.logs[k]){
+        S.logs[k]={values:{},note:'',done:false,countdown:false,level:'mid',title:'',
+          start:(legacy&&legacy.start)||null,end:(legacy&&legacy.end)||null,createdAt:Date.now()};
+        made.push(k);
+      }
+    }
+    d=addDays(d,1);
+  }
+  return made;
+}
+function occurrences(date,showEmpty){
+  const out=[];
+  for(const ev of S.events){
+    if(ev.archived) continue;
+    const dayLogs=[];
+    Object.keys(S.logs).forEach(k=>{
+      if(k.indexOf('__adhoc__|')===0) return;
+      const p=parseKey(k);
+      if(p.eid===ev.id&&p.date===date) dayLogs.push({key:k,log:S.logs[k],seq:p.seq});
+    });
+    if(ev.kind==='irregular'||ev.kind==='checkin'){
+      if(!dayLogs.length&&ev.kind==='checkin'&&showEmpty&&occurs(ev,date)){
+        out.push({ev,key:keyOf(ev.id,date,1),log:null,seq:1,title:ev.title,
+          start:ev.start||null,end:ev.end||null,skipped:false,instance:true,checkin:true});
+      }
+      dayLogs.forEach(x=>out.push({ev,key:x.key,log:x.log,seq:x.seq,
+        title:x.log.title||ev.title,start:x.log.start||null,end:x.log.end||null,skipped:false,instance:true}));
+      continue;
+    }
+    dayLogs.forEach(x=>out.push({ev,key:x.key,log:x.log,seq:x.seq,
+      title:x.log.title||ev.title,start:x.log.start||null,end:x.log.end||null,
+      skipped:false,instance:true}));
+  }
+  out.sort((a,b)=>(a.start||'99:99').localeCompare(b.start||'99:99')||(a.seq-b.seq)||a.title.localeCompare(b.title));
+  return out;
+}
+function logList(eid){
+  const pre=eid+'|';
+  return Object.keys(S.logs).filter(k=>k.indexOf(pre)===0).map(k=>{
+    const p=parseKey(k);return {date:p.date,seq:p.seq,key:k,log:S.logs[k]};
+  }).sort((a,b)=>a.date.localeCompare(b.date)||a.seq-b.seq);
+}
+function eventDone(ev){
+  const ls=logList(ev.id);
+  return ls.length>0&&ls.every(x=>!!x.log.done);
+}
+function countdownSchedules(date){
+  const t=date||UI.todayDate, out=[];
+  Object.keys(S.logs).forEach(k=>{
+    if(k.indexOf('__adhoc__|')===0) return;
+    const l=S.logs[k];if(!l||!l.countdown||l.done) return;
+    const p=parseKey(k), ev=S.events.find(e=>e.id===p.eid);
+    if(!ev||ev.archived) return;
+    out.push({ev,key:k,date:p.date,seq:p.seq,title:l.title||ev.title,log:l,days:diffDays(t,p.date)});
+  });
+  return out.sort((a,b)=>a.date.localeCompare(b.date)||a.seq-b.seq);
+}
+function adhocList(date){return Object.keys(S.logs).filter(k=>k.indexOf('__adhoc__|'+date+'|')===0).map(k=>({k,log:S.logs[k]}))}
+function valueText(ev,log){
+  if(!log) return '';
+  const vals=log.values||{}, fs=fieldsOf(ev), parts=[];
+  fs.forEach(f=>{const v=vals[f.id];if(v!=null&&v!=='')parts.push(String(v)+(f.type==='number'?(f.unit||''):''))});
+  if(!parts.length&&log.value!=null&&log.value!=='') parts.push(String(log.value)+(log.unit||''));
+  if(log.note) parts.push(log.note);
+  if(!parts.length&&log.done) parts.push('已完成');
+  return parts.join(' · ');
+}
+function logDone(ev,log){return !!(log&&log.done)}
+function timeText(o){
+  if(o.skipped) return '已跳过';
+  if(o.start&&o.end) return o.start+'–'+o.end;
+  if(o.start) return o.start;
+  return '全天';
+}
+function recControl(o,compact){
+  const l=o.log||{}, fs=fieldsOf(o.ev), p=parseKey(o.key), date=p.date;
+  if(fs.length>1) return '<button class="btn sm '+(logDone(o.ev,l)?'plain':'ghost')+'" style="margin-top:7px" data-act="openInstance" data-id="'+esc(o.ev.id)+'" data-date="'+esc(date)+'" data-seq="'+p.seq+'">'+(logDone(o.ev,l)?'查看 / 修改日程':'填写日程')+' ›</button>';
+  const f=fs[0];
+  if(f&&f.type==='number') return '<div class="rec"><input type="number" step="any" inputmode="decimal" data-act="fieldInput" data-key="'+esc(o.key)+'" data-field="'+esc(f.id)+'" placeholder="'+esc(f.name||'记录数值')+'" value="'+esc((l.values&&l.values[f.id])!=null?l.values[f.id]:'')+'"><span class="unit">'+esc(f.unit||'')+'</span></div>';
+  if(f&&f.type==='text') return '<div class="rec"><input type="text" data-act="fieldInput" data-key="'+esc(o.key)+'" data-field="'+esc(f.id)+'" placeholder="'+esc(f.name||'写点记录')+'" value="'+esc((l.values&&l.values[f.id])||'')+'"></div>';
+  return '<button class="check'+(l.done?' on':'')+'" data-act="toggleDone" data-key="'+esc(o.key)+'" aria-label="标记完成">'+(l.done?'✓':'')+'</button>';
+}
+function inlineFields(o){
+  const l=o.log||{}, fs=fieldsOf(o.ev), vals=l.values||{}, k=o.key;
+  if(!fs.length) return '<div class="rec"><button class="check'+(l.done?' on':'')+'" data-act="toggleDone" data-key="'+esc(k)+'">'+(l.done?'✓':'')+'</button></div>';
+  return '<div class="rec" style="flex-wrap:wrap;gap:6px;margin-top:6px">'+fs.map(f=>{
+    const val=vals[f.id]!=null?vals[f.id]:'';
+    if(f.type==='number') return '<span style="display:inline-flex;align-items:center;gap:3px"><input type="number" step="any" inputmode="decimal" data-act="fieldInput" data-key="'+esc(k)+'" data-field="'+esc(f.id)+'" placeholder="'+esc(f.name)+'" value="'+esc(val)+'" style="width:80px;padding:6px 8px;font-size:12px;background:var(--card)"><span class="unit">'+esc(f.unit||'')+'</span></span>';
+    return '<input type="text" data-act="fieldInput" data-key="'+esc(k)+'" data-field="'+esc(f.id)+'" placeholder="'+esc(f.name)+'" value="'+esc(val)+'" style="width:110px;padding:6px 8px;font-size:12px;background:var(--card)">';
+  }).join('')+'</div>';
+}
+function setLog(k,patch){
+  if(!S.logs[k]) S.logs[k]={};
+  Object.assign(S.logs[k],patch);
+  save();
+}
+function ensureLog(k){if(!S.logs[k])S.logs[k]={};return S.logs[k]}
+function openSheet(html,after){
+  const el=document.getElementById('sheet');
+  el.innerHTML='<div class="sheet">'+html+'</div>';
+  el.classList.remove('hidden');
+  document.body.style.overflow='hidden';
+  if(after) after(el);
+}
+function closeSheet(){
+  const el=document.getElementById('sheet');
+  el.classList.add('hidden');el.innerHTML='';
+  document.body.style.overflow='';
+}
+const TABS=[
+  {id:'today',name:'今日',icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
+  {id:'calendar',name:'日历',icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M7 3v4M17 3v4M8 14h3M8 17h7"/>'},
+  {id:'events',name:'事件',icon:'<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/>'},
+  {id:'level',name:'分级',icon:'<path d="M4 7h16M4 12h12M4 17h8"/>'},
+  {id:'settings',name:'更多',icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21h-4v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3v-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 001.9.3 1.7 1.7 0 001-1.5V3h4v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 00-.3 1.9 1.7 1.7 0 001.5 1H21v4h-.1a1.7 1.7 0 00-1.5 1z"/>'}
+];
+const UI={tab:'today',todayDate:today(),calMonth:today().slice(0,7),calMode:'month',selectedDate:today(),filterCat:'all',doneView:'collapse',chartField:''};
+function render(){
+  const map={today:'生活记录',calendar:'日历',events:'事件',level:'分级',settings:'更多'};
+  document.getElementById('hdr').innerHTML='<div class="hdr-row"><h1>'+map[UI.tab]+'</h1>'+headerActions()+'</div>';
+  document.getElementById('tabs').innerHTML=TABS.map(t=>'<button class="'+(UI.tab===t.id?'on':'')+'" data-act="tab" data-tab="'+t.id+'"><svg viewBox="0 0 24 24">'+t.icon+'</svg>'+t.name+'</button>').join('');
+  const m=document.getElementById('main');
+  if(UI.tab==='today')m.innerHTML=viewToday();
+  else if(UI.tab==='calendar')m.innerHTML=viewCalendar();
+  else if(UI.tab==='events')m.innerHTML=viewEvents();
+  else if(UI.tab==='level')m.innerHTML=viewLevels();
+  else m.innerHTML=viewSettings();
+}
+function headerActions(){
+  if(UI.tab==='today') return '<button class="icon-btn" data-act="openCountdowns" title="倒计时"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></button><button class="icon-btn" data-act="editEvent" title="添加事件"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>';
+  if(UI.tab==='events') return '<button class="icon-btn" data-act="editEvent" title="添加事件"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>';
+  return '';
+}
+function dateNav(d,act){
+  return '<div class="date-nav"><button class="arw" data-act="'+act+'" data-delta="-1">‹</button><div class="d">'+cnDate(d)+(d===today()?' · 今天':'')+'</div><button class="arw" data-act="'+act+'" data-delta="1">›</button></div>';
+}
+function viewToday(){
+  const d=UI.todayDate, list=occurrences(d,true), cds=countdownSchedules(d);
+  let h=dateNav(d,'dayShift');
+  if(d!==today()) h+='<div style="margin:8px 16px 0;text-align:right"><button class="btn sm ghost" data-act="backToday">回到今日</button></div>';
+  if(cds.length){
+    h+='<div class="card tight"><div class="cd-strip">'+cds.map(c=>'<div class="cd" data-act="scheduleDetail" data-key="'+esc(c.key)+'"><div class="n val">'+(c.days===0?'今天':c.days>0?c.days+'天':'过'+(-c.days)+'天')+'</div><div class="t">'+esc(c.title)+'</div></div>').join('')+'</div></div>';
+  }
+  h+='<div class="sec">今天要做 <button data-act="editEvent">+ 添加事件</button></div>';
+  h+='<div class="card">';
+  if(!list.length) h+='<div class="empty">今天没有安排<br><button class="btn sm plain" style="margin-top:10px" data-act="editEvent">添加第一个事件</button><div class="muted" style="margin-top:10px">也可在「更多」里载入示例数据试用</div></div>';
+  else h+=list.map(o=>{
+    const c=cat(o.ev.categoryId), fs=fieldsOf(o.ev);
+    const hasRec=logDone(o.ev,o.log);
+    return '<div class="ev'+(hasRec?' done':'')+'" style="background:transparent;padding:9px 4px;border-bottom:1px solid var(--line)">'+
+      '<div class="time">'+esc(timeText(o))+'</div>'+
+      '<div class="bar" style="background:'+c.color+'"></div>'+
+      '<div class="body"><div class="title" data-act="evDetail" data-id="'+o.ev.id+'">'+esc(o.title)+'</div>'+
+      '<div class="meta">'+esc(c.name)+(fs.length?' · '+esc(fs.map(f=>f.name).join('/')):'')+(o.instance?' · 事后记录':'')+'</div>'+
+      recControl(o,true)+'</div></div>';
+  }).join('');
+  h+='</div>';
+  h+=journalBlock(d);
+  return h;
+}
+function viewCalendar(){
+  const [Y,M]=UI.calMonth.split('-').map(Number);
+  const first=new Date(Y,M-1,1), startPad=(first.getDay()-(S.settings.weekStartsOn||1)+7)%7;
+  const total=new Date(Y,M,0).getDate(), prevTotal=new Date(Y,M-1,0).getDate();
+  let h='<div class="card tight"><div class="date-nav" style="margin:2px 0 8px"><button class="arw" data-act="monthShift" data-delta="-1">‹</button><div class="d">'+Y+'年'+M+'月</div><button class="arw" data-act="monthShift" data-delta="1">›</button></div>'+
+    '<div class="seg"><button class="'+(UI.calMode==='month'?'on':'')+'" data-act="calMode" data-mode="month">月视图</button><button class="'+(UI.calMode==='week'?'on':'')+'" data-act="calMode" data-mode="week">周视图</button></div></div>';
+  if(UI.calMode==='month'){
+    const days=WEEK.slice((S.settings.weekStartsOn||1)).concat(WEEK.slice(0,(S.settings.weekStartsOn||1)));
+    h+='<div class="card"><div class="cal">'+days.map(w=>'<div class="dow">'+w+'</div>').join('');
+    for(let i=0;i<startPad+total+7;i++){
+      const idx=i-startPad, inMonth=idx>=0&&idx<total;
+      const dd=inMonth?new Date(Y,M-1,idx+1):new Date(Y,M-1,idx<0?idx-prevTotal+1:idx-total+1);
+      const ds=ymd(dd), evs=inMonth?occurrences(ds):[];
+      const hasJ=!!(S.journals[ds]&&(S.journals[ds].note||Object.keys(S.logs).some(k=>k.includes('|'+ds))));
+      h+='<div class="cell'+(inMonth?'':' out')+(ds===UI.selectedDate?' sel':'')+(ds===today()?' today':'')+'" data-act="pickDate" data-date="'+ds+'"><div class="num">'+dd.getDate()+'</div><div class="dots">'+evs.slice(0,3).map(o=>'<i class="dot" style="background:'+cat(o.ev.categoryId).color+'"></i>').join('')+(hasJ?'<i class="jdot"></i>':'')+'</div></div>';
+      if((i+1)%7===0&&i>=startPad+total-1) break;
+    }
+    h+='</div></div>';
+  } else {
+    const base=parseYmd(UI.selectedDate), wd=(base.getDay()-(S.settings.weekStartsOn||1)+7)%7;
+    const mon=addDays(UI.selectedDate,-wd), sun=addDays(mon,6);
+    h+='<div class="date-nav"><button class="arw" data-act="weekShift" data-delta="-1">‹</button><div class="d">'+mon.slice(5)+' – '+sun.slice(5)+'</div><button class="arw" data-act="weekShift" data-delta="1">›</button></div>';
+    for(let i=0;i<7;i++){
+      const ds=addDays(mon,i), list=occurrences(ds);
+      h+='<div class="card tight"><div class="row" style="padding:4px 0"><div class="grow strong'+(ds===today()?'" style="color:var(--primary)':'')+'">'+cnDate(ds)+'</div><button class="muted" data-act="goJournal" data-date="'+ds+'">记录 ›</button></div>'+
+        (list.length?list.map(o=>'<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div class="row" style="padding:0"><div class="muted val" style="width:42px;flex:none">'+esc(o.start||'全天')+'</div><i class="dot" style="background:'+cat(o.ev.categoryId).color+';width:7px;height:7px;border-radius:50%;flex:none"></i><div class="grow small" data-act="evDetail" data-id="'+o.ev.id+'">'+esc(o.title)+'</div></div>'+inlineFields(o)+'</div>').join(''):'<div class="muted small" style="padding:6px 0">无安排</div>')+'</div>';
+    }
+  }
+  const sel=occurrences(UI.selectedDate);
+  h+='<div class="sec">'+cnDate(UI.selectedDate)+' 的安排 <span><button data-act="goDayDetail">当日详情 ›</button><button data-act="goJournal" data-date="'+UI.selectedDate+'" style="margin-left:12px">写记录 ›</button></span></div><div class="card">'+
+    (sel.length?sel.map(o=>'<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="row" style="padding:0"><i class="dot" style="background:'+cat(o.ev.categoryId).color+';width:8px;height:8px;border-radius:50%;flex:none"></i><div class="grow"><div class="small strong" data-act="evDetail" data-id="'+o.ev.id+'">'+esc(o.title)+'</div><div class="muted">'+esc(timeText(o))+' · '+esc(cat(o.ev.categoryId).name)+'</div></div></div>'+inlineFields(o)+'</div>').join(''):'<div class="empty">这天没有安排</div>')+'</div>';
+  return h;
+}
+function viewEvents(){
+  const f=UI.filterCat, mode=UI.doneView;
+  let h='<div class="card tight"><input type="search" id="evSearch" data-act="evSearch" placeholder="搜索事件 / 日程名称…"></div>';
+  h+='<div class="seg" style="margin:0 16px 10px"><button class="'+(mode==='show'?'on':'')+'" data-act="doneView" data-mode="show">全部</button><button class="'+(mode==='collapse'?'on':'')+'" data-act="doneView" data-mode="collapse">折叠已完成</button><button class="'+(mode==='hide'?'on':'')+'" data-act="doneView" data-mode="done">已完成</button></div>';
+  h+='<div class="chips" style="margin:12px 16px">'+
+    [{id:'all',name:'全部',color:'#2563eb'},...S.categories,{id:'__none__',name:'未分类',color:'#64748b'}]
+    .map(c=>'<button class="chip'+(f===c.id?' on':'')+'" data-act="filterCat" data-id="'+c.id+'">'+(c.color?'<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:'+c.color+';margin-right:5px"></i>':'')+esc(c.name)+'</button>').join('')+'</div>';
+  let evs=S.events.filter(e=>!e.archived&&(f==='all'||e.categoryId===f||(f==='__none__'&&(!e.categoryId||!cat(e.categoryId).id))));
+  const isDone=e=>eventDone(e);
+  if(mode==='done') evs=evs.filter(isDone);
+  const doneItems=mode==='collapse'?evs.filter(isDone):[];
+  if(mode!=='done') evs=evs.filter(e=>!isDone(e));
+  if(!evs.length&&!doneItems.length) return h+'<div class="card"><div class="empty">这个分类下还没有事件<br><button class="btn sm plain" style="margin-top:10px" data-act="editEvent">添加事件</button></div></div>';
+  const cardHtml=items=>items.map(e=>{
+    const scheds=logList(e.id), dn=scheds.filter(x=>x.log.done).length, cdN=scheds.filter(x=>x.log.countdown&&!x.log.done).length;
+    const tm=e.kind==='irregular'?'任意日期':(e.kind==='checkin'?'打卡日':(e.start?(e.start+(e.end?'–'+e.end:'')):'全天'));
+    const searchText=e.title+' '+scheds.map(x=>x.log.title||'').filter(Boolean).join(' ');
+    return '<div class="row ev-card" data-title="'+esc(searchText)+'"><i style="width:3px;align-self:stretch;border-radius:3px;background:'+cat(e.categoryId).color+';flex:none"></i><div class="grow" data-act="evDetail" data-id="'+e.id+'"><div class="strong truncate">'+esc(e.title)+'</div><div class="muted">'+esc(tm)+' · '+esc(repeatText(e))+(cdN?' · 倒计时'+cdN:'')+' · '+scheds.length+' 条日程</div></div><div class="muted small" style="width:44px;text-align:center;flex:none">'+(scheds.length?dn+'/'+scheds.length:'—')+'</div></div>';
+  }).join('');
+  const groups=[];
+  const used=S.categories.filter(c=>evs.some(e=>e.categoryId===c.id));
+  used.forEach(c=>groups.push({name:c.name,color:c.color,items:evs.filter(e=>e.categoryId===c.id)}));
+  const none=evs.filter(e=>!e.categoryId||!cat(e.categoryId).id);
+  if(none.length) groups.push({name:'未分类',color:'#64748b',items:none});
+  h+=groups.map(g=>{
+    const totalRec=g.items.reduce((n,e)=>n+logList(e.id).length,0);
+    return '<div class="ev-group"><div class="sec" style="margin-top:14px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+g.color+';margin-right:6px"></i>'+esc(g.name)+'</span><span class="muted">'+g.items.length+' 个事件 · '+totalRec+' 条记录</span></div><div class="card">'+cardHtml(g.items)+'</div></div>';
+  }).join('');
+  if(doneItems.length&&mode==='collapse'){
+    h+='<details class="ev-group"><summary class="sec" style="cursor:pointer;margin-top:14px">已完成 ('+doneItems.length+') · 点击展开</summary><div class="card">'+cardHtml(doneItems)+'</div></details>';
+  }
+  return h;
+}
+function lineChart(series){
+  if(series.length<2) return '<div class="empty">至少 2 条记录才能画折线图</div>';
+  const w=340,h=176,L=40,R=10,T=14,B=28;
+  const vals=series.map(s=>s.value), mn=Math.min(...vals), mx=Math.max(...vals);
+  const lo=mn===mx?mn-1:mn, hi=mn===mx?mx+1:mx;
+  const x=i=>L+(w-L-R)*i/(series.length-1), y=v=>T+(h-T-B)*(1-(v-lo)/(hi-lo));
+  const grid=[0,0.5,1].map(t=>{const v=lo+(hi-lo)*t;return '<line x1="'+L+'" y1="'+y(v).toFixed(1)+'" x2="'+(w-R)+'" y2="'+y(v).toFixed(1)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-5)+'" y="'+(y(v)+3).toFixed(1)+'" text-anchor="end" font-size="10" fill="var(--muted-foreground)">'+(Math.round(v*10)/10)+'</text>'}).join('');
+  const d=series.map((s,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(s.value).toFixed(1)).join(' ');
+  const pts=series.map((s,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(s.value).toFixed(1)+'" r="3.5" fill="var(--primary)" data-act="chartPoint" data-val="'+s.value+'" data-date="'+s.date+'" style="cursor:pointer"/>').join('');
+  const idx=[0,Math.floor((series.length-1)/2),series.length-1].filter((v,i,a)=>a.indexOf(v)===i);
+  const labels=idx.map(i=>'<text x="'+x(i).toFixed(1)+'" y="'+(h-8)+'" text-anchor="middle" font-size="10" fill="var(--muted-foreground)">'+series[i].date.slice(5)+'</text>').join('');
+  return '<svg class="chart" viewBox="0 0 '+w+' '+h+'">'+grid+'<path d="'+d+'" fill="none" stroke="var(--primary)" stroke-width="2"/>'+pts+labels+'</svg><div class="muted small" style="text-align:center" id="chartInfo">点数据点看具体数值</div>';
+}
+function showEventDetail(id){
+  const ev=S.events.find(e=>e.id===id); if(!ev)return;
+  UI.lastEvent=id;
+  const c=cat(ev.categoryId), ls=logList(id).slice().reverse(), fs=fieldsOf(ev);
+  const numFs=fs.filter(f=>f.type==='number'), doneN=ls.filter(x=>x.log.done).length;
+  let h='<h2>'+esc(ev.title)+'</h2><p class="hint">'+esc(c.name)+' · '+esc(repeatText(ev))+(ev.start?' · '+esc(ev.start+(ev.end?'–'+ev.end:'')):'')+'</p>';
+  h+='<div class="card tight" style="margin:0 0 12px"><div class="stat"><div><b>'+ls.length+'</b><span>日程</span></div><div><b>'+doneN+'</b><span>已完成</span></div><div><b>'+(ls.length?Math.round(doneN/ls.length*100)+'%':'—')+'</b><span>完成率</span></div></div></div>';
+  if(numFs.length){
+    const fid=numFs.some(f=>f.id===UI.chartField)?UI.chartField:numFs[0].id, f=numFs.find(x=>x.id===fid);
+    const series=ls.filter(x=>x.log.values&&x.log.values[fid]!=null&&x.log.values[fid]!=='').map(x=>({date:x.date,value:Number(x.log.values[fid])})).filter(x=>!isNaN(x.value)).reverse();
+    const sum=series.reduce((a,b)=>a+b.value,0);
+    h+='<div class="card tight"><div class="row" style="padding:0 0 8px"><div class="grow small strong">'+esc(f.name)+' 趋势 <span class="muted">共 '+series.length+' 次 · 累计 '+(Math.round(sum*10)/10)+esc(f.unit||'')+'</span></div></div>';
+    if(numFs.length>1) h+='<div class="chips" style="margin-bottom:8px">'+numFs.map(x=>'<button class="chip'+(x.id===fid?' on':'')+'" data-act="chartField" data-field="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</div>';
+    h+=lineChart(series)+'</div>';
+  }
+  h+='<div class="sec">全部日程 <button data-act="openInstance" data-id="'+id+'" data-date="'+today()+'">+ 添加日程</button></div>';
+  h+=ls.length?('<div class="card">'+ls.map(x=>{
+    const t=(x.log.start||'')+(x.log.end?'–'+x.log.end:'');
+    return '<div class="row"><div class="muted val" style="width:70px;flex:none">'+esc(x.date.slice(5))+(x.seq>1?' #'+x.seq:'')+(t?'<br>'+esc(t):'')+'</div><div class="grow small" data-act="openInstance" data-id="'+id+'" data-date="'+x.date+'" data-seq="'+x.seq+'"><span class="'+(x.log.done?'muted':'strong')+'">'+esc(x.log.title||ev.title)+'</span><br><span class="muted">'+esc(valueText(ev,x.log)||'未记录')+'</span></div><button class="muted" data-act="toggleScheduleCountdown" data-key="'+esc(x.key)+'">'+(x.log.countdown?'计时中':'计时')+'</button><button class="muted" data-act="toggleScheduleDone" data-key="'+esc(x.key)+'">'+(x.log.done?'✓':'完成')+'</button><button class="muted" data-act="delLog" data-key="'+esc(x.key)+'">删</button></div>';
+  }).join('')+'</div>'):'<div class="card"><div class="empty">还没有日程。可以预排未来的会议，也可以事后补记。</div></div>';
+  if(ev.note) h+='<div class="card tight"><div class="muted small">'+esc(ev.note)+'</div></div>';
+  h+='<div class="sheet-actions"><button class="btn ghost" data-act="editEvent" data-id="'+id+'">编辑事件</button><button class="btn" data-act="openInstance" data-id="'+id+'" data-date="'+today()+'">添加日程</button></div>';
+  openSheet(h);
+}
+function showEventForm(id){
+  const ev=id?S.events.find(e=>e.id===id):null;
+  const r=(ev&&ev.repeat)||{type:'none'}, days=r.days||[];
+  const kind=(ev&&ev.kind)||'scheduled', fs=fieldsOf(ev||{});
+  let h='<h2>'+(ev?'编辑事件':'添加事件')+'</h2><p class="hint">规律排期按周期出现；不规律事件由你事后逐次记录。</p>';
+  h+='<div class="field"><label>标题</label><input id="f_title" value="'+esc(ev?ev.title:'')+'" placeholder="例如：晨跑、期末考试、周会"></div>';
+  h+='<div class="field"><label>分类</label><select id="f_cat"><option value="">未分类</option>'+S.categories.map(c=>'<option value="'+c.id+'"'+((ev&&ev.categoryId===c.id)?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></div>';
+  h+='<div class="field"><label>事件类型</label><select id="f_kind" onchange="toggleRepeatFields()">'+
+    '<option value="scheduled"'+(kind==='scheduled'?' selected':'')+'>规律排期（单日或周期重复）</option>'+
+    '<option value="irregular"'+(kind==='irregular'?' selected':'')+'>不规律（事后按次记录）</option>'+
+    '<option value="checkin"'+(kind==='checkin'?' selected':'')+'>打卡（日历只显示有记录的日子）</option></select></div>';
+  h+='<div id="f_schedule" style="display:'+(kind!=='irregular'?'':'none')+'">';
+  h+='<div class="field"><label>重复</label><select id="f_repeat" onchange="toggleRepeatFields()">'+
+    [['none','不重复（单日）'],['daily','每天'],['weekly','每周指定日'],['monthly','每月某日'],['interval','每 N 天']]
+    .map(([v,n])=>'<option value="'+v+'"'+(r.type===v?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';
+  h+='<div id="f_single" class="field" style="display:'+(r.type==='none'?'':'none')+'"><label>日期</label><input type="date" id="f_date" value="'+esc((ev&&ev.date)||today())+'"></div>';
+  h+='<div id="f_weekly" class="field" style="display:'+(r.type==='weekly'?'':'none')+'"><label>星期几</label><div class="days">'+WEEK.map((w,i)=>'<button type="button" class="'+(days.includes(i)?'on':'')+'" data-act="toggleDay" data-d="'+i+'">'+w+'</button>').join('')+'</div></div>';
+  h+='<div id="f_monthly" class="field" style="display:'+(r.type==='monthly'?'':'none')+'"><label>每月几日</label><input type="number" min="1" max="31" id="f_mday" value="'+(r.day||1)+'"></div>';
+  h+='<div id="f_interval" class="field" style="display:'+(r.type==='interval'?'':'none')+'"><label>间隔天数</label><input type="number" min="1" id="f_every" value="'+(r.every||7)+'"></div>';
+  h+='<div class="field two" id="f_startwrap" style="display:'+(r.type==='none'?'none':'')+'"><div><label>起始日期</label><input type="date" id="f_start" value="'+esc(r.start||(ev&&ev.date)||today())+'"></div><div><label>结束日期（生成截止）</label><input type="date" id="f_until" value="'+esc(r.until||'')+'"></div></div><div class="muted small" style="margin-top:-8px">按重复规则生成到结束日期；不填则只生成首条日程。</div>';
+  h+='<div class="muted small" style="margin:2px 0 10px">时间不在这里设置；生成后的每条日程可单独设起止时间。</div></div>';
+  const hintText=kind==='checkin'?'打卡事件在时间范围内出现在今日页；日历和周视图只显示有记录的日子。填一次数值或文字就是一次打卡。':'不预设日期。每次发生后，在事件详情或「日记」里点「添加日程」，补上日期、时间和结果。';
+  h+='<div id="f_irregularHint" class="card tight" style="display:'+(kind!=='scheduled'?'':'none')+'"><div class="muted small">'+esc(hintText)+'</div></div>';
+  h+='<div class="hr"></div><div class="field"><label>记录字段 <button class="muted" data-act="addField">+ 添加</button></label><div id="f_fields">'+
+    fs.map(f=>'<div class="field-row" data-fid="'+esc(f.id)+'"><input class="fname" placeholder="指标名" value="'+esc(f.name)+'"><select class="ftype"><option value="number"'+(f.type==='number'?' selected':'')+'>数值</option><option value="text"'+(f.type==='text'?' selected':'')+'>文字</option></select><input class="funit" placeholder="单位" value="'+esc(f.unit||'')+'"><button type="button" data-act="removeField" data-fid="'+esc(f.id)+'">×</button></div>').join('')+
+    '</div><div class="muted small" style="margin-top:4px">数值字段可在事件详情里画折线图。</div></div>';
+  h+='<div class="field"><label>事件备注（可选）</label><textarea id="f_note" style="min-height:60px">'+esc(ev?ev.note:'')+'</textarea></div>';
+  h+='<label class="small muted" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="f_archived" style="width:auto"'+((ev&&ev.archived)?' checked':'')+'> 归档（不再出现在日程中，记录保留）</label>';
+  h+='<div class="sheet-actions">'+(ev?'<button class="btn danger" data-act="delEvent" data-id="'+ev.id+'">删除</button>':'')+'<button class="btn ghost" data-act="closeSheet">取消</button><button class="btn" data-act="saveEvent" data-id="'+(ev?ev.id:'')+'">保存</button></div>';
+  openSheet(h);
+}
+function showInstanceForm(eid,date,seq){
+  const ev=S.events.find(e=>e.id===eid); if(!ev)return;
+  const d=date||today(), s=+seq||1, k=keyOf(eid,d,s), l=S.logs[k]||{}, vals=l.values||{}, isNew=!S.logs[k];
+  let h='<h2>'+(isNew?'添加日程':'编辑日程')+'</h2><p class="hint">'+esc(ev.title)+' · '+cnDate(d)+(s>1?' · 第'+s+'条':'')+'</p>';
+  h+='<div class="field"><label>日程名称（可选）</label><input id="i_title" value="'+esc(l.title||'')+'" placeholder="不填则用事件名称"></div>';
+  h+='<div class="field"><label>日期</label><input type="date" id="i_date" value="'+esc(d)+'"></div>';
+  h+='<div class="field two"><div><label>开始时间</label><input type="time" id="i_start" value="'+esc(l.start||ev.start||'')+'"></div><div><label>结束时间</label><input type="time" id="i_end" value="'+esc(l.end||ev.end||'')+'"></div></div>';
+  fsOf(ev).forEach(f=>{
+    h+='<div class="field"><label>'+esc(f.name)+(f.unit?'（'+esc(f.unit)+'）':'')+'</label><input '+(f.type==='number'?'type="number" step="any" inputmode="decimal"':'type="text"')+' data-ifield="'+esc(f.id)+'" value="'+esc(vals[f.id]!=null?vals[f.id]:'')+'" placeholder="可留空，事后补记"></div>';
+  });
+  h+='<div class="field"><label>备注</label><input id="i_note" value="'+esc(l.note||'')+'" placeholder="可选"></div>';
+  h+='<label class="small muted" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="i_done" style="width:auto"'+(l.done?' checked':'')+'> 标记为完成</label>';
+  h+='<div class="field" style="margin-top:10px"><label>优先级</label><div class="seg" id="i_levelSeg">'+[['high','高'],['mid','中'],['low','低']].map(([v,n])=>'<button type="button" data-act="setLevelInput" data-v="'+v+'" class="'+((l.level||'mid')===v?'on':'')+'">'+n+'</button>').join('')+'</div><input type="hidden" id="i_level" value="'+esc(l.level||'mid')+'"></div>';
+  h+='<div class="field" style="margin-top:10px"><label>倒计时</label><div class="seg" id="i_cdSeg"><button type="button" data-act="setCdInput" data-v="0" class="'+(l.countdown?'':'on')+'">不设置</button><button type="button" data-act="setCdInput" data-v="1" class="'+(l.countdown?'on':'')+'">设为倒计时</button></div><input type="hidden" id="i_cd" value="'+(l.countdown?'1':'0')+'"><div class="muted small" style="margin-top:5px">目标日就是这条日程的日期（'+esc(d)+'），不另设</div></div>';
+  h+='<div class="sheet-actions">'+(isNew?'':'<button class="btn danger" data-act="delLog" data-key="'+esc(k)+'">删除</button>')+'<button class="btn ghost" data-act="closeSheet">取消</button><button class="btn" data-act="saveInstance" data-id="'+esc(eid)+'" data-date="'+esc(d)+'" data-seq="'+s+'">保存</button></div>';
+  openSheet(h);
+}
+function fsOf(ev){return fieldsOf(ev)}
+function showScheduleSheet(k){
+  const l=S.logs[k];if(!l)return;
+  UI.scheduleKey=k;
+  const p=parseKey(k), ev=S.events.find(e=>e.id===p.eid);if(!ev)return;
+  const title=l.title||ev.title, d=diffDays(UI.todayDate,p.date);
+  let h='<h2>'+esc(title)+'</h2><p class="hint">'+esc(ev.title)+' · '+cnDate(p.date)+(p.seq>1?' · 第'+p.seq+'条':'')+'</p>';
+  h+='<div class="card tight"><div class="stat"><div><b>'+(d===0?'今天':d>0?d:'过'+(-d))+'</b><span>'+(d>=0?'剩余天数':'已过天数')+'</span></div><div><b>'+esc(l.start||'全天')+'</b><span>开始</span></div><div><b>'+(l.done?'是':'否')+'</b><span>已完成</span></div></div></div>';
+  const vt=valueText(ev,l);if(vt) h+='<div class="card tight"><div class="muted small">'+esc(vt)+'</div></div>';
+  h+='<div class="sheet-actions"><button class="btn ghost" data-act="closeSheet">关闭</button><button class="btn '+(l.countdown?'plain':'ghost')+'" data-act="toggleScheduleCountdown" data-key="'+esc(k)+'">'+(l.countdown?'取消倒计时':'设为倒计时')+'</button><button class="btn" data-act="toggleScheduleDone" data-key="'+esc(k)+'">'+(l.done?'取消完成':'标记完成')+'</button></div>';
+  h+='<div class="row" style="margin-top:8px"><div class="grow muted small">修改日程内容或倒计时标记</div><button class="btn sm plain" data-act="openInstance" data-id="'+esc(ev.id)+'" data-date="'+esc(p.date)+'" data-seq="'+p.seq+'">编辑日程</button></div>';
+  openSheet(h);
+}
+function showEventPicker(){
+  const evs=S.events.filter(e=>!e.archived);
+  let h='<h2>记录到事件</h2><p class="hint">选择事件，补一条带日期的记录。同名事件请选同一个。</p><div class="card" style="margin:0 0 12px">'+
+    (evs.length?evs.map(e=>'<div class="row"><div class="grow small strong" data-act="pickEvent" data-id="'+e.id+'">'+esc(e.title)+'</div><div class="muted">'+esc(fieldsOf(e).map(f=>f.name).join(' / ')||'完成标记')+'</div></div>').join(''):'<div class="empty">还没有事件</div>')+'</div>';
+  h+='<div class="sheet-actions"><button class="btn ghost" data-act="closeSheet">取消</button></div>';
+  openSheet(h);
+}
+function journalBlock(d){
+  const list=occurrences(d), j=S.journals[d]||{}, adh=adhocList(d);
+  let h='';
+  h+='<div class="sec">逐条记录 <span><button data-act="openEventPicker">+ 记录到事件</button><button data-act="addAdhoc" style="margin-left:12px">+ 临时</button></span></div><div class="card">';
+  if(!list.length&&!adh.length) h+='<div class="empty">这天还没有记录。可以「记录到事件」或加一条临时记录。</div>';
+  h+=list.map(o=>{
+    const c=cat(o.ev.categoryId), l=o.log||{}, fs=fieldsOf(o.ev);
+    let ctl=recControl(o);
+    if(fs.length<=1) ctl+='<input type="text" data-act="logNote" data-key="'+esc(o.key)+'" placeholder="备注（可选）" value="'+esc(l.note||'')+'" style="margin-top:6px;font-size:12px;padding:7px 9px">';
+    return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:8px"><i style="width:7px;height:7px;border-radius:50%;background:'+c.color+';flex:none"></i><div class="grow small strong" data-act="evDetail" data-id="'+o.ev.id+'">'+esc(o.title)+'</div><div class="muted val" style="font-size:11px">'+esc(timeText(o))+'</div></div>'+ctl+'</div>';
+  }).join('');
+  h+=adh.map(x=>{
+    const v=x.log.value!=null&&x.log.value!==''?String(x.log.value)+(x.log.unit||''):x.log.note||'已记录';
+    return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:8px"><i style="width:7px;height:7px;border-radius:50%;background:'+cat(x.log.categoryId).color+';flex:none"></i><div class="grow small strong">'+esc(x.log.title||'临时记录')+'</div><button class="muted" data-act="delLog" data-key="'+esc(x.k)+'">删除</button></div><div class="muted small">'+esc(v)+'</div></div>';
+  }).join('');
+  h+='</div>';
+  h+='<div class="sec">今日随感</div><div class="card"><textarea id="journalNote" data-act="journalNote" placeholder="今天过得怎么样？想到什么就写什么…">'+esc(j.note||'')+'</textarea><div class="muted small" style="text-align:right;margin-top:5px">自动保存</div></div>';
+  const days=Object.keys(S.journals).filter(k=>S.journals[k]&&S.journals[k].note).sort().reverse().slice(0,7);
+  if(days.length){
+    h+='<div class="sec">最近的日记</div><div class="card">'+days.map(k=>'<div class="row"><div class="muted val" style="width:72px;flex:none">'+k.slice(5)+'</div><div class="grow truncate small" data-act="jumpDate" data-date="'+k+'">'+esc(S.journals[k].note)+'</div></div>').join('')+'</div>';
+  }
+  return h;
+}
+function viewLevels(){
+  let h='<div class="card tight"><div class="muted small">按日程优先级查看全部日程。在「编辑日程」里可改级别。</div></div>';
+  const all=[];
+  Object.keys(S.logs).forEach(k=>{
+    if(k.indexOf('__adhoc__|')===0)return;
+    const l=S.logs[k], p=parseKey(k), ev=S.events.find(e=>e.id===p.eid);
+    if(!ev||ev.archived)return;
+    all.push({key:k,date:p.date,seq:p.seq,log:l,ev,title:l.title||ev.title,level:l.level||'mid'});
+  });
+  all.sort((a,b)=>a.date.localeCompare(b.date)||a.seq-b.seq);
+  if(!all.length) return h+'<div class="card"><div class="empty">还没有日程</div></div>';
+  [['high','高优先级','var(--danger)'],['mid','中优先级','var(--warn)'],['low','低优先级','var(--muted)']].forEach(([v,name,color])=>{
+    const items=all.filter(x=>x.level===v);
+    h+='<div class="sec"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+color+';margin-right:6px"></i>'+name+'</span><span class="muted">'+items.length+' 条</span></div>';
+    h+='<div class="card">'+(items.length?items.map(x=>{
+      const vt=valueText(x.ev,x.log);
+      return '<div class="row"><div class="muted val" style="width:66px;flex:none">'+esc(x.date.slice(5))+(x.seq>1?' #'+x.seq:'')+'</div><div class="grow" data-act="openInstance" data-id="'+x.ev.id+'" data-date="'+x.date+'" data-seq="'+x.seq+'"><div class="small strong truncate">'+esc(x.title)+(x.log.done?' ✓':'')+'</div><div class="muted">'+esc(cat(x.ev.categoryId).name)+(x.log.start?' · '+esc(x.log.start):'')+(vt?' · '+esc(vt):'')+'</div></div><button class="muted" data-act="toggleScheduleDone" data-key="'+esc(x.key)+'">'+(x.log.done?'取消':'完成')+'</button></div>';
+    }).join(''):'<div class="empty">暂无</div>')+'</div>';
+  });
+  return h;
+}
+function showAdhocForm(){
+  let h='<h2>添加临时记录</h2><p class="hint">不属于任何重复事件、只记这一次的那种事。</p>';
+  h+='<div class="field"><label>名称</label><input id="a_title" placeholder="例如：看牙、和朋友吃饭"></div>';
+  h+='<div class="field"><label>记录方式</label><select id="a_mode" onchange="toggleAdhocFields()"><option value="text">文字描述</option><option value="number">数值</option></select></div>';
+  h+='<div class="field" id="a_numwrap" style="display:none"><div class="two"><div><label>数值</label><input type="number" step="any" inputmode="decimal" id="a_value"></div><div><label>单位</label><input id="a_unit" placeholder="元 / 公里"></div></div></div>';
+  h+='<div class="field" id="a_textwrap"><label>内容</label><input id="a_text" placeholder="简单写点什么"></div>';
+  h+='<div class="field"><label>分类</label><select id="a_cat"><option value="">未分类</option>'+S.categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select></div>';
+  h+='<div class="sheet-actions"><button class="btn ghost" data-act="closeSheet">取消</button><button class="btn" data-act="saveAdhoc">保存</button></div>';
+  openSheet(h);
+}
+function viewSettings(){
+  const logN=Object.keys(S.logs).length, jourN=Object.keys(S.journals).filter(k=>S.journals[k]&&S.journals[k].note).length;
+  let h='<div class="card"><div class="stat"><div><b>'+S.events.length+'</b><span>事件</span></div><div><b>'+logN+'</b><span>记录</span></div><div><b>'+jourN+'</b><span>日记</span></div></div></div>';
+  h+='<div class="sec">倒计时 <button data-act="openCountdowns">查看全部</button></div><div class="card">';
+  const cds=countdownSchedules(UI.todayDate).slice(0,5);
+  h+=cds.length?cds.map(c=>{
+    const d=c.days;
+    return '<div class="row"><div class="grow"><div class="strong small" data-act="scheduleDetail" data-key="'+esc(c.key)+'">'+esc(c.title)+'</div><div class="muted">'+esc(c.date)+(c.seq>1?' #'+c.seq:'')+'</div></div><div class="val strong" style="color:'+(d<0?'var(--muted)':'var(--primary)')+'">'+(d===0?'今天':d>0?d+'天':'过'+(-d)+'天')+'</div><button class="muted" data-act="toggleScheduleDone" data-key="'+esc(c.key)+'">完成</button></div>';
+  }).join(''):'<div class="empty">还没有设为倒计时的日程（在日程里勾选）</div>';
+  h+='</div>';
+  h+='<div class="sec">分类 <button data-act="manageCats">管理</button></div><div class="card"><div class="chips">'+S.categories.map(c=>'<span class="chip"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+c.color+';margin-right:5px"></i>'+esc(c.name)+'</span>').join('')+'</div></div>';
+  h+='<div class="sec">数据</div><div class="card">'+
+    '<div class="row"><div class="grow"><div class="strong small">导出 JSON</div><div class="muted">完整备份，含所有事件、记录与设置</div></div><button class="btn sm plain" data-act="exportData">导出</button></div>'+
+    '<div class="row"><div class="grow"><div class="strong small">导入 JSON</div><div class="muted">可选择覆盖，或按 ID 合并</div></div><button class="btn sm plain" data-act="importData">导入</button></div>'+
+    '<div class="row"><div class="grow"><div class="strong small">载入示例数据</div><div class="muted">追加几个示例事件，方便试用</div></div><button class="btn sm plain" data-act="loadSample">载入</button></div>'+
+    '<div class="row"><div class="grow"><div class="strong small" style="color:var(--danger)">清空所有数据</div><div class="muted">不可恢复，建议先导出备份</div></div><button class="btn sm danger" data-act="clearAll">清空</button></div>'+
+    '</div>';
+  h+='<div class="card flat"><div class="muted small">数据只保存在这台设备的浏览器里。换设备或清理浏览器数据前，请先导出 JSON。把本文件添加到主屏幕即可全屏使用。</div></div>';
+  return h;
+}
+function showCountdownForm(k){showScheduleSheet(k)}
+function showCountdowns(){
+  const cds=countdownSchedules(UI.todayDate);
+  let h='<h2>倒计时</h2><p class="hint">只有标记了倒计时的日程才出现；按当前所选日期计算天数。</p><div class="card" style="margin:0 0 12px">'+
+    (cds.length?cds.map(c=>{const d=c.days;return '<div class="row"><div class="grow small strong" data-act="scheduleDetail" data-key="'+esc(c.key)+'">'+esc(c.title)+'</div><div class="muted small">'+esc(c.date)+(c.seq>1?' #'+c.seq:'')+'</div><div class="val strong" style="width:58px;text-align:right;color:var(--primary)">'+(d===0?'今天':d>0?d+'天':'过'+(-d)+'天')+'</div></div>'}).join(''):'<div class="empty">还没有倒计时日程</div>')+'</div>';
+  h+='<div class="sheet-actions"><button class="btn ghost" data-act="closeSheet">关闭</button></div>';
+  openSheet(h);
+}
+function showCatManager(){
+  let h='<h2>分类管理</h2><p class="hint">事件维度按分类聚合。颜色会显示在日历和时间轴上。</p><div class="card" style="margin:0 0 12px">'+S.categories.map(c=>
+    '<div class="row"><input type="color" data-act="catColor" data-id="'+c.id+'" value="'+c.color+'" style="width:34px;height:34px;padding:2px;flex:none"><input type="text" data-act="catName" data-id="'+c.id+'" value="'+esc(c.name)+'" style="flex:1"><button class="muted" data-act="delCat" data-id="'+c.id+'">删除</button></div>'
+  ).join('')+'</div>';
+  h+='<div class="field"><label>新分类名称</label><input id="newCatName" placeholder="例如：家庭"></div>';
+  h+='<div class="sheet-actions"><button class="btn ghost" data-act="closeSheet">完成</button><button class="btn" data-act="addCat">添加分类</button></div>';
+  openSheet(h);
+}
+function doExport(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url;a.download='生活记录-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('已导出 JSON 备份');
+}
+function doImport(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let d;
+    try{d=JSON.parse(reader.result)}catch(e){toast('文件不是有效的 JSON');return}
+    if(!d||typeof d!=='object'||(!Array.isArray(d.events)&&!d.logs&&!Array.isArray(d.countdowns))){toast('数据结构不匹配');return}
+    const inc=normalize(d);
+    let h='<h2>导入数据</h2><p class="hint">文件包含 '+inc.events.length+' 个事件、'+Object.keys(inc.logs).length+' 条记录。选择导入方式：</p>';
+    h+='<div class="card tight"><div class="muted small">覆盖：用文件完全替换当前数据。<br>合并：按 ID 去重，同 ID 以文件为准，其余保留。</div></div>';
+    h+='<div class="sheet-actions"><button class="btn ghost" data-act="closeSheet">取消</button><button class="btn ghost" data-act="doMerge">合并</button><button class="btn" data-act="doOverwrite">覆盖</button></div>';
+    openSheet(h);
+    window.__incoming=inc;
+  };
+  reader.readAsText(file);
+}
+function mergeIncoming(){
+  const inc=window.__incoming; if(!inc)return;
+  const byId=(arr,add)=>{const m=new Map(arr.map(x=>[x.id,x]));add.forEach(x=>m.set(x.id,{...(m.get(x.id)||{}),...x}));return [...m.values()]};
+  S.categories=byId(S.categories,inc.categories);
+  S.events=byId(S.events,inc.events);
+  S.countdowns=byId(S.countdowns,inc.countdowns);
+  S.logs={...S.logs,...inc.logs};
+  S.journals={...S.journals,...inc.journals};
+  S.settings={...S.settings,...inc.settings};
+  window.__incoming=null;save();closeSheet();render();toast('已合并导入');
+}
+function loadSample(){
+  const t=today();
+  const mk=(title,cat,extra)=>Object.assign({id:uid(),title,categoryId:cat,kind:'scheduled',date:null,
+    repeat:{type:'none',start:null},start:null,end:null,fields:[],done:false,countdown:null,note:'',archived:false,createdAt:Date.now()},extra||{});
+  const samples=[
+    mk('阅读','c_study',{repeat:{type:'daily',start:t,until:addDays(t,30)},start:'21:00',end:'21:30',fields:[{id:uid(),name:'页数',type:'number',unit:'页'}]}),
+    mk('跑步','c_health',{kind:'irregular',fields:[{id:uid(),name:'距离',type:'number',unit:'km'},{id:uid(),name:'时长',type:'number',unit:'分钟'}]}),
+    mk('期末考试','c_study',{date:addDays(t,30)}),
+    mk('会议','c_work',{kind:'irregular'}),
+    mk('背单词','c_study',{kind:'checkin',repeat:{type:'daily',start:t},fields:[{id:uid(),name:'单词数',type:'number',unit:'个'}]})
+  ];
+  S.events.push(...samples);
+  S.events.filter(e=>e.kind==='scheduled').forEach(e=>{generateSchedules(e,e);e.start=null;e.end=null});
+  const exam=samples[2], meeting=samples[3], d2=addDays(t,2);
+  S.logs[keyOf(exam.id,addDays(t,30),1)]={values:{},note:'示例倒计时日程',done:false,countdown:true,level:'mid',title:'',start:'09:00',end:null,createdAt:Date.now()};
+  S.logs[keyOf(meeting.id,d2,1)]={values:{},note:'',done:false,countdown:false,level:'high',title:'项目启动会',start:'10:00',end:'11:00',createdAt:Date.now()};
+  S.logs[keyOf(meeting.id,d2,2)]={values:{},note:'',done:false,countdown:false,level:'low',title:'项目复盘会',start:'15:00',end:'16:00',createdAt:Date.now()};
+  save();render();toast('已载入 '+samples.length+' 个示例事件');
+}
+const ACTIONS={
+  tab:el=>{UI.tab=el.dataset.tab;window.scrollTo(0,0);render()},
+  closeSheet:()=>closeSheet(),
+  dayShift:el=>{UI.todayDate=addDays(UI.todayDate,+el.dataset.delta);render()},
+  jumpDate:el=>{UI.todayDate=el.dataset.date;UI.tab='today';render()},
+  monthShift:el=>{const [y,m]=UI.calMonth.split('-').map(Number);const d=new Date(y,m-1+(+el.dataset.delta),1);UI.calMonth=ymd(d).slice(0,7);render()},
+  calMode:el=>{UI.calMode=el.dataset.mode;render()},
+  weekShift:el=>{UI.selectedDate=addDays(UI.selectedDate,7*(+el.dataset.delta));UI.calMonth=UI.selectedDate.slice(0,7);render()},
+  pickDate:el=>{UI.selectedDate=el.dataset.date;render()},
+  goDayDetail:()=>{UI.todayDate=UI.selectedDate;UI.tab='today';render()},
+  backToday:()=>{UI.todayDate=today();UI.selectedDate=today();render()},
+  goJournal:el=>{if(el.dataset.date){UI.todayDate=el.dataset.date;UI.selectedDate=el.dataset.date}UI.tab='today';render()},
+  goJournalEvent:()=>{UI.tab='today';closeSheet();render()},
+  doneView:el=>{UI.doneView=el.dataset.mode;render()},
+  toggleScheduleDone:el=>{
+    const l=S.logs[el.dataset.key];if(!l)return;
+    l.done=!l.done;save();
+    if(!document.getElementById('sheet').classList.contains('hidden')){
+      if(UI.scheduleKey===el.dataset.key) showScheduleSheet(el.dataset.key);
+      else if(UI.lastEvent) showEventDetail(UI.lastEvent);
+    } else render();
+  },
+  scheduleDetail:el=>showScheduleSheet(el.dataset.key),
+  setLevelInput:el=>{
+    const seg=el.closest('#i_levelSeg');if(!seg)return;
+    seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));
+    const hid=document.querySelector('#i_level');if(hid)hid.value=el.dataset.v;
+  },
+  setCdInput:el=>{
+    const seg=el.closest('#i_cdSeg');if(!seg)return;
+    seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));
+    const hid=document.querySelector('#i_cd');if(hid)hid.value=el.dataset.v;
+  },
+  toggleScheduleCountdown:el=>{
+    const l=S.logs[el.dataset.key];if(!l)return;
+    l.countdown=!l.countdown;save();
+    if(!document.getElementById('sheet').classList.contains('hidden')){
+      if(UI.scheduleKey===el.dataset.key) showScheduleSheet(el.dataset.key);
+      else if(UI.lastEvent) showEventDetail(UI.lastEvent);
+    } else render();
+    toast(l.countdown?'已设为倒计时':'已取消倒计时');
+  },
+  removeScheduleCountdown:el=>{
+    const l=S.logs[el.dataset.key];if(l){l.countdown=false;save()}
+    closeSheet();render();toast('已取消倒计时');
+  },
+  addField:()=>{
+    const box=document.querySelector('#f_fields');if(!box)return;
+    const id=uid(), d=document.createElement('div');d.className='field-row';d.dataset.fid=id;
+    d.innerHTML='<input class="fname" placeholder="指标名"><select class="ftype"><option value="number">数值</option><option value="text">文字</option></select><input class="funit" placeholder="单位"><button type="button" data-act="removeField" data-fid="'+id+'">×</button>';
+    box.appendChild(d);
+  },
+  removeField:el=>{const r=el.closest('.field-row');if(r)r.remove()},
+  openInstance:el=>{
+    const eid=el.dataset.id, d=el.dataset.date||today();
+    showInstanceForm(eid,d,el.dataset.seq?+el.dataset.seq:nextSeq(eid,d));
+  },
+  saveInstance:el=>{
+    const cv=s=>{const e=document.querySelector(s);return e?e.value:''};
+    const v=s=>{const e=document.querySelector(s);return e?String(e.value).trim():''};
+    const eid=el.dataset.id, d=cv('#i_date')||el.dataset.date;
+    const oldSeq=+el.dataset.seq||1, newSeq=(d===el.dataset.date)?oldSeq:nextSeq(eid,d);
+    const oldKey=keyOf(eid,el.dataset.date,oldSeq), newKey=keyOf(eid,d,newSeq);
+    const values={};
+    document.querySelectorAll('[data-ifield]').forEach(inp=>{values[inp.dataset.ifield]=inp.value.trim()});
+    const ev=S.events.find(x=>x.id===eid)||{};
+    const cdEl=document.querySelector('#i_cd');
+    const cdOn=cdEl?(String(cdEl.value)==='1'||cdEl.checked===true):!!(S.logs[newKey]&&S.logs[newKey].countdown);
+    const lvEl=document.querySelector('#i_level');
+    const level=lvEl?(lvEl.value||'mid'):((S.logs[newKey]&&S.logs[newKey].level)||'mid');
+    const log={values,note:v('#i_note'),done:!!document.querySelector('#i_done').checked,
+      countdown:cdOn,level,title:v('#i_title'),
+      start:cv('#i_start')||null,end:cv('#i_end')||null,categoryId:ev.categoryId,createdAt:Date.now()};
+    if(oldKey!==newKey) delete S.logs[oldKey];
+    S.logs[newKey]=log;save();closeSheet();render();toast('日程已保存');
+  },
+  openEventPicker:()=>showEventPicker(),
+  pickEvent:el=>showInstanceForm(el.dataset.id,UI.todayDate,nextSeq(el.dataset.id,UI.todayDate)),
+  chartField:el=>{UI.chartField=el.dataset.field;if(UI.lastEvent)showEventDetail(UI.lastEvent)},
+  chartPoint:el=>toast(el.dataset.date+' · '+el.dataset.val),
+  filterCat:el=>{UI.filterCat=el.dataset.id;render()},
+  editEvent:el=>{closeSheet();showEventForm(el.dataset.id||null)},
+  evDetail:el=>showEventDetail(el.dataset.id),
+  saveEvent:el=>{
+    const v=s=>{const e=document.querySelector(s);return e?String(e.value).trim():''};
+    const title=v('#f_title');if(!title){toast('请填写标题');return}
+    const id=el.dataset.id||null, kind=v('#f_kind')||'scheduled', type=v('#f_repeat')||'none';
+    const cv=s=>{const e=document.querySelector(s);return e?e.value:''};
+    const repeat={type};
+    if(type==='none'){repeat.start=null}
+    else{
+      repeat.start=cv('#f_start')||today();repeat.until=cv('#f_until')||null;
+      if(type==='weekly')repeat.days=[...document.querySelectorAll('#f_days button.on')].map(b=>+b.dataset.d);
+      if(type==='monthly')repeat.day=+cv('#f_mday')||1;
+      if(type==='interval')repeat.every=+cv('#f_every')||7;
+    }
+    const fields=[...document.querySelectorAll('#f_fields .field-row')].map(r=>({
+      id:r.dataset.fid||uid(),name:r.querySelector('.fname').value.trim(),
+      type:r.querySelector('.ftype').value,unit:r.querySelector('.funit').value.trim()
+    })).filter(f=>f.name);
+    const old=S.events.find(e=>e.id===id)||{};
+    const ev={id:id||uid(),title,categoryId:cv('#f_cat'),kind,
+      date:kind!=='irregular'&&type==='none'?cv('#f_date'):null,repeat,
+      start:null,end:null,
+      fields,done:false,countdown:null,
+      note:cv('#f_note'),archived:document.querySelector('#f_archived').checked,createdAt:old.createdAt||Date.now()};
+    if(!id){
+      const dup=S.events.find(e=>!e.archived&&e.title.trim().toLowerCase()===title.toLowerCase());
+      if(dup){
+        window.__pendingEvent=ev;
+        openSheet('<h2>同名事件</h2><p class="hint">已存在「'+esc(dup.title)+'」。要归入这个事件记录一次，还是创建新事件？</p><div class="sheet-actions"><button class="btn ghost" data-act="closeSheet">取消</button><button class="btn ghost" data-act="createDup">新建事件</button><button class="btn" data-act="mergeDup" data-id="'+dup.id+'">归入已有</button></div>');
+        return;
+      }
+    }
+    if(id)S.events=S.events.map(e=>e.id===id?ev:e);else S.events.push(ev);
+    if(kind==='scheduled'){
+      Object.keys(S.logs).forEach(k=>{
+        if(k.indexOf(ev.id+'|')!==0)return;
+        const l=S.logs[k];
+        if(!Object.values(l.values||{}).some(v=>v!==''&&v!=null)&&!l.done&&!l.countdown&&!l.note&&!l.title) delete S.logs[k];
+      });
+      generateSchedules(ev,old);
+    }
+    save();closeSheet();render();toast(id?'事件已更新':'事件已添加');
+  },
+  createDup:()=>{const ev=window.__pendingEvent;if(!ev)return;S.events.push(ev);window.__pendingEvent=null;save();closeSheet();render();toast('已创建新事件')},
+  mergeDup:el=>{const ev=window.__pendingEvent;window.__pendingEvent=null;closeSheet();showInstanceForm(el.dataset.id,ev&&ev.date?ev.date:today());toast('已归入同名事件，填这次记录')},
+  delEvent:el=>{
+    if(!confirm('删除这个事件？历史记录会保留，但不再关联显示。'))return;
+    S.events=S.events.filter(e=>e.id!==el.dataset.id);save();closeSheet();render();toast('已删除事件');
+  },
+  toggleDay:el=>el.classList.toggle('on'),
+  toggleDone:el=>{
+    const k=el.dataset.key,l=ensureLog(k);l.done=!l.done;save();
+    el.classList.toggle('on',l.done);el.textContent=l.done?'✓':'';
+    const row=el.closest('.ev');if(row)row.classList.toggle('done',l.done);
+  },
+  delLog:el=>{delete S.logs[el.dataset.key];save();closeSheet();render();toast('记录已删除')},
+  addAdhoc:()=>showAdhocForm(),
+  toggleAdhocFields:()=>{
+    const m=document.querySelector('#a_mode').value;
+    document.querySelector('#a_numwrap').style.display=m==='number'?'':'none';
+    document.querySelector('#a_textwrap').style.display=m==='text'?'':'none';
+  },
+  saveAdhoc:()=>{
+    const v=s=>{const e=document.querySelector(s);return e?String(e.value).trim():''};
+    const title=v('#a_title');if(!title){toast('请填写名称');return}
+    const mode=v('#a_mode');
+    const log={title,categoryId:v('#a_cat'),date:UI.todayDate,
+      value:mode==='number'?v('#a_value'):v('#a_text'),unit:mode==='number'?v('#a_unit'):'',
+      note:'',createdAt:Date.now()};
+    S.logs['__adhoc__|'+UI.todayDate+'|'+uid()]=log;save();closeSheet();render();toast('已添加记录');
+  },
+  openCountdowns:()=>showCountdowns(),
+  manageCats:()=>showCatManager(),
+  addCat:()=>{
+    const n=document.querySelector('#newCatName');const name=n.value.trim();if(!name){toast('请填写名称');return}
+    S.categories.push({id:uid(),name,color:PALETTE[S.categories.length%PALETTE.length]});
+    save();showCatManager();render();toast('已添加分类');
+  },
+  delCat:el=>{
+    const id=el.dataset.id;if(!confirm('删除这个分类？使用该分类的事件会变为未分类。'))return;
+    S.categories=S.categories.filter(c=>c.id!==id);
+    S.events.forEach(e=>{if(e.categoryId===id)e.categoryId=''});
+    save();showCatManager();render();
+  },
+  exportData:()=>doExport(),
+  importData:()=>document.getElementById('fileInput').click(),
+  doMerge:()=>mergeIncoming(),
+  doOverwrite:()=>{
+    if(!window.__incoming)return;
+    S=window.__incoming;window.__incoming=null;save();closeSheet();render();toast('已覆盖导入');
+  },
+  loadSample:()=>{if(confirm('追加示例事件到当前数据？'))loadSample()},
+  clearAll:()=>{
+    openSheet('<h2>清空所有数据</h2><p class="hint">此操作不可恢复。建议先导出备份。</p><div class="sheet-actions"><button class="btn ghost" data-act="closeSheet">取消</button><button class="btn danger" data-act="confirmClear">确认清空</button></div>');
+  },
+  confirmClear:()=>{S=blank();save();closeSheet();render();toast('已清空')}
+};
+document.addEventListener('click',e=>{
+  if(e.target.id==='sheet'){closeSheet();return}
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act;
+  if(ACTIONS[a]){e.preventDefault();ACTIONS[a](el,e)}
+});
+document.addEventListener('change',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act;
+  if(a==='fieldInput'){
+    const l=ensureLog(el.dataset.key);if(!l.values)l.values={};
+    l.values[el.dataset.field]=el.value;save();
+    const row=el.closest('.ev');if(row)row.classList.toggle('done',!!el.value);
+  }
+  else if(a==='logNote'){setLog(el.dataset.key,{note:el.value})}
+  else if(a==='catColor'){const c=S.categories.find(x=>x.id===el.dataset.id);if(c){c.color=el.value;save();render()}}
+  else if(a==='catName'){const c=S.categories.find(x=>x.id===el.dataset.id);if(c){c.name=el.value.trim()||c.name;save();render()}}
+});
+document.addEventListener('input',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act;
+  if(a==='evSearch'){
+    const q=el.value.trim().toLowerCase();
+    document.querySelectorAll('.ev-card').forEach(c=>{c.style.display=(!q||(c.dataset.title||'').toLowerCase().includes(q))?'':'none'});
+    document.querySelectorAll('.ev-group').forEach(g=>{g.style.display=[...g.querySelectorAll('.ev-card')].some(c=>c.style.display!=='none')?'':'none'});
+  }
+  if(a==='journalNote'){
+    const d=UI.todayDate;if(!S.journals[d])S.journals[d]={};
+    S.journals[d].note=el.value;
+    clearTimeout(document.__jnt);document.__jnt=setTimeout(save,400);
+  }
+});
+document.getElementById('fileInput').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(f)doImport(f);e.target.value='';
+});
+window.toggleRepeatFields=function(){
+  const k=document.querySelector('#f_kind');if(!k)return;
+  const sched=document.querySelector('#f_schedule'),hint=document.querySelector('#f_irregularHint');
+  if(sched)sched.style.display=k.value!=='irregular'?'':'none';
+  if(hint)hint.style.display=k.value!=='scheduled'?'':'none';
+  const t=document.querySelector('#f_repeat').value;
+  const mp={none:'#f_single',weekly:'#f_weekly',monthly:'#f_monthly',interval:'#f_interval'};
+  Object.keys(mp).forEach(k=>{const el=document.querySelector(mp[k]);if(el)el.style.display=k===t?'':'none'});
+  const sw=document.querySelector('#f_startwrap');if(sw)sw.style.display=t==='none'?'none':'';
+};
+window.toggleAdhocFields=()=>ACTIONS.toggleAdhocFields();
+render();
+</script>
+</body>
+</html>
